@@ -4,26 +4,37 @@ Dos programas independientes para manejar unos auriculares Redmi Buds: batería 
 de la base y, según el modelo, cancelación de ruido, transparencia, ecualizador, gestos y otros
 ajustes. Instala el que necesites, o los dos.
 
-### 🎮 Plugin de Decky
+| | 🎮 Plugin de Decky | 🖥️ Widget de KDE Plasma |
+|---|---|---|
+| **Para** | Steam Deck en modo juego | Cualquier Linux con Plasma 6, incluido el modo escritorio de la Deck |
+| **Dónde sale** | Menú rápido (…) > Decky | Bandeja del sistema, panel o escritorio |
+| **Necesita** | [Decky Loader](https://decky.xyz) | Python 3 y BlueZ (`bluetoothctl`) |
+| **Instalación** | Con `sudo` | Sin `sudo`, solo para tu usuario |
+| **Probado en** | SteamOS, Decky 3.2.6 | SteamOS, Plasma 6.7.3 |
+| **Más información** | [redmi-buds-decky](redmi-buds-decky) | [redmi-buds-plasma](redmi-buds-plasma) |
 
-Para la **Steam Deck en modo juego**. Aparece en el menú rápido (…), dentro de Decky.
-Necesita [Decky Loader](https://decky.xyz).
+![Widget de Plasma](capturas/plasma.png)
+
+## Instalación
+
+Descarga el código:
+
+```
+git clone https://github.com/BoxGod14/redmi-buds-linux.git
+cd redmi-buds-linux
+```
+
+Instala el plugin de Decky, el widget o los dos:
 
 ```
 sudo bash redmi-buds-decky/instalar.sh
-```
-
-### 🖥️ Widget de KDE Plasma
-
-Para **cualquier Linux con KDE Plasma 6**, incluido el modo escritorio de la Steam Deck. Aparece en
-la bandeja del sistema y también se puede poner en el panel o en el escritorio. Necesita Python 3 y
-BlueZ (`bluetoothctl`). De momento solo lo he probado en SteamOS.
-
-```
 bash redmi-buds-plasma/instalar.sh
 ```
 
-![Widget de Plasma](capturas/plasma.png)
+Para **actualizar**, ejecuta `git pull` en esa carpeta y repite la instalación. Cómo quitarlos está
+en la página de cada uno.
+
+Los auriculares se emparejan y conectan como siempre, desde los ajustes de Bluetooth.
 
 ## Modelos
 
@@ -41,30 +52,62 @@ comprobado únicamente con auriculares simulados. Puede que algo no funcione com
 | Redmi Buds 8 Lite | ❔ No | No | Sí | Sí | No |
 | Redmi Buds 4 Active | ❔ No | No | No | No | No |
 
-La batería se muestra en todos. Con otros Redmi Buds que no estén en la lista se intenta leer
-solo la batería.
+- La batería debería verse en todos. Con otros Redmi Buds que no estén en la lista se intenta leer
+  solo la batería.
+- El nombre tiene que coincidir entero: unos «Redmi Buds 5» no son unos «Redmi Buds 5 Pro». El tuyo
+  sale en los ajustes de Bluetooth.
 
 Todavía no se puede editar el ecualizador personalizado, configurar el toque simple ni hacer
 sonar los auriculares para encontrarlos.
 
-## ¿Algo va mal? ¿Tienes otro modelo?
+## Si algo no funciona
+
+- **«No conectados»:** conéctalos desde los ajustes de Bluetooth. Estos programas no los conectan.
+- **«No contestan»:** acércalos y espera unos segundos.
+- **Solo sale la batería:** tu modelo no está en la lista o los auriculares tienen otro nombre.
+- **Falta el nivel de cancelación o el tipo de transparencia:** cada uno aparece solo con su modo
+  activado, porque los auriculares no informan del otro.
+- **La batería de la base no cambia:** probablemente sea la última que conocen los auriculares, de
+  cuando estuvieron dentro.
+- **Hay dos Redmi Buds conectados a la vez:** solo se manejan unos. Desconecta los otros.
+
+## ¿Sigue fallando? ¿Tienes otro modelo?
 
 Estamos abiertos a cambios. [Abre una incidencia](https://github.com/BoxGod14/redmi-buds-linux/issues)
-si algo falla, y también si funciona: así puedo marcar tu modelo como probado. Ayuda mucho incluir
-el modelo exacto, si usas el plugin o el widget, y lo que devuelve esta orden con los auriculares conectados:
+si algo va mal, y también si funciona: así puedo marcar tu modelo como probado. Ayuda mucho incluir:
 
-```
-python3 comun/buds.py status
-```
+- El modelo exacto.
+- Si usas el plugin o el widget, y en qué sistema.
+- Lo que devuelve esta orden con los auriculares conectados. Solo lee, no cambia nada, y no incluye
+  su dirección Bluetooth:
+
+  ```
+  python3 comun/buds.py status
+  ```
 
 Si quieres arreglarlo tú, haz un fork y envía un *pull request*. Reviso todos los cambios antes de
 incorporarlos.
 
 ## Cómo está hecho
 
-Cada programa tiene su interfaz, y lo único que comparten es `comun/buds.py`, que habla con los
-auriculares. Su tabla `MODELS` dice qué admite cada modelo, y las interfaces muestran solo eso. Si
-lo cambias, vuelve a instalar el programa que uses. Las pruebas no necesitan auriculares:
+| Carpeta | Contenido |
+|---|---|
+| `comun` | `buds.py`, que habla con los auriculares, y sus pruebas. Es lo único que comparten |
+| `redmi-buds-decky` | Plugin de Decky |
+| `redmi-buds-plasma` | Widget de KDE Plasma |
+
+`buds.py` también se puede usar desde la terminal:
+
+```
+python3 comun/buds.py status
+python3 comun/buds.py set mode transparency
+```
+
+Los ajustes y valores que admite tu modelo salen en `options` al ejecutar `status`.
+
+**Para añadir un modelo**, ponlo en la tabla `MODELS` de `comun/buds.py` con lo que admite. Las
+interfaces se adaptan solas. Después pasa las pruebas, que usan auriculares simulados, y vuelve a
+instalar el programa que uses:
 
 ```
 cd comun && python3 -m unittest -v test_buds
