@@ -49,7 +49,7 @@ sonar los auriculares para encontrarlos.
 
 ## ¿Algo va mal? ¿Tienes otro modelo?
 
-Estamos abiertos a cambios. [Abre una incidencia](https://github.com/BoxGod14/redmi-buds-deck/issues)
+Estamos abiertos a cambios. [Abre una incidencia](https://github.com/BoxGod14/redmi-buds-linux/issues)
 si algo falla, y también si funciona: así puedo marcar tu modelo como probado. Ayuda mucho incluir
 el modelo exacto, si usas el plugin o el widget, y lo que devuelve esta orden con los auriculares conectados:
 
