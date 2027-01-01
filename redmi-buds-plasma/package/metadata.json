@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Category": "System Information",
+        "Description": "Batería, modos de sonido, ecualizador y gestos de los Redmi Buds 3 Pro",
+        "EnabledByDefault": true,
+        "Icon": "audio-headphones",
+        "Id": "local.redmibuds",
+        "License": "AGPL-3.0-or-later",
+        "Name": "Redmi Buds",
+        "Version": "1.0.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-NotificationArea": "true",
+    "X-Plasma-NotificationAreaCategory": "Hardware"
+}

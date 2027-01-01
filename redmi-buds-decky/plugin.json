@@ -1,0 +1,11 @@
+{
+  "name": "Redmi Buds",
+  "author": "deck",
+  "flags": [],
+  "api_version": 1,
+  "publish": {
+    "tags": ["audio", "bluetooth", "headphones", "battery"],
+    "description": "Bateria, cancelacion de ruido, transparencia, ecualizador y gestos de los Redmi Buds 3 Pro.",
+    "image": ""
+  }
+}
