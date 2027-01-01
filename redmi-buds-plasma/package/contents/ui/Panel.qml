@@ -10,18 +10,39 @@ PlasmaExtras.Representation {
     required property var controller
     readonly property var status: controller.ready ? controller.status : null
 
-    readonly property var modes: [["anc", "Cancelación"], ["off", "Apagado"], ["transparency", "Transparencia"]]
-    readonly property var ancLevels: [["adaptive", "Adaptativa"], ["light", "Ligera"], ["balanced", "Equilibrada"], ["deep", "Profunda"]]
-    readonly property var transparencyTypes: [["regular", "Normal"], ["voice", "Realzar voces"]]
-    readonly property var equalizers: [["standard", "Estándar"], ["bass", "Graves"], ["treble", "Agudos"], ["voice", "Voz"]]
-    readonly property var tapActions: [
-        ["play_pause", "Reproducir / pausar"], ["next", "Canción siguiente"], ["previous", "Canción anterior"],
-        ["volume_up", "Subir volumen"], ["volume_down", "Bajar volumen"], ["none", "Nada"]
+    readonly property var options: controller.options // lo que admite este modelo
+
+    readonly property var modes: ({ anc: "Cancelación", off: "Apagado", transparency: "Transparencia" })
+    readonly property var ancLevels: ({ adaptive: "Adaptativa", light: "Ligera", balanced: "Equilibrada", deep: "Profunda" })
+    readonly property var transparencyTypes: ({ regular: "Normal", voice: "Realzar voces", ambient: "Realzar ambiente" })
+    readonly property var equalizers: ({
+        standard: "Estándar", balanced: "Equilibrado", bass: "Graves", treble: "Agudos",
+        voice: "Voz", volume: "Volumen", custom: "Personalizado"
+    })
+    readonly property var tapActions: ({
+        play_pause: "Reproducir / pausar", next: "Canción siguiente", previous: "Canción anterior",
+        volume_up: "Subir volumen", volume_down: "Bajar volumen", none: "Nada"
+    })
+    readonly property var longActions: ({ sound_mode: "Cambiar modo de sonido", assistant: "Asistente de voz", none: "Nada" })
+    readonly property var switches: [
+        ["adaptive_anc", "Cancelación adaptativa"], ["adaptive_sound", "Sonido adaptativo"],
+        ["wear_detection", "Detectar si los llevas puestos"], ["dual_connection", "Conexión a dos dispositivos"],
+        ["auto_answer", "Responder llamadas solo"]
     ]
-    readonly property var longActions: [["sound_mode", "Cambiar modo de sonido"], ["assistant", "Asistente de voz"], ["none", "Nada"]]
     readonly property var gestures: [
         ["double", "Doble toque", tapActions], ["triple", "Triple toque", tapActions], ["long", "Mantener pulsado", longActions]
     ]
+
+    // Un ajuste con varias opciones, visible solo si el modelo lo tiene.
+    component Setting: Choice {
+        property string key
+        property bool relevant: true
+        objectName: key
+        visible: relevant && key in panel.options
+        options: panel.options[key] ?? []
+        value: panel.status ? panel.status[key] : undefined
+        onChosen: value => panel.controller.set(key, value)
+    }
 
     Layout.minimumWidth: Kirigami.Units.gridUnit * 18
     Layout.minimumHeight: Kirigami.Units.gridUnit * 18
@@ -39,7 +60,7 @@ PlasmaExtras.Representation {
         visible: !panel.controller.linked || (panel.controller.status !== null && !panel.controller.ready)
         iconName: "audio-headphones"
         text: panel.controller.linked ? "Los auriculares no contestan" : "Auriculares no conectados"
-        explanation: panel.controller.linked ? "Acércalos a la Deck. Se vuelve a intentar solo."
+        explanation: panel.controller.linked ? "Acércalos al ordenador. Se vuelve a intentar solo."
                                              : "Sácalos de la base o conéctalos desde Bluetooth."
     }
 
@@ -67,21 +88,32 @@ PlasmaExtras.Representation {
                 Battery { label: "Base"; value: panel.status ? panel.status.battery["case"] : null }
             }
 
+            PlasmaComponents.Label {
+                objectName: "onlyBattery"
+                text: "De este modelo solo se puede ver la batería."
+                visible: Object.keys(panel.options).length === 0
+                opacity: 0.75
+                wrapMode: Text.Wrap
+                horizontalAlignment: Text.AlignHCenter
+                Layout.fillWidth: true
+            }
+
             RowLayout {
                 spacing: Kirigami.Units.smallSpacing
+                visible: "mode" in panel.options
                 Repeater {
-                    model: panel.modes
+                    model: panel.options.mode ?? []
                     PlasmaComponents.Button {
-                        required property var modelData
+                        required property string modelData
                         function active() {
-                            return panel.status !== null && panel.status.mode === modelData[0];
+                            return panel.status !== null && panel.status.mode === modelData;
                         }
-                        objectName: "mode_" + modelData[0]
-                        text: modelData[1]
+                        objectName: "mode_" + modelData
+                        text: panel.modes[modelData]
                         checkable: true
                         checked: active()
                         onClicked: {
-                            panel.controller.set("mode", modelData[0]);
+                            panel.controller.set("mode", modelData);
                             checked = Qt.binding(active);
                         }
                         Layout.fillWidth: true
@@ -90,45 +122,40 @@ PlasmaExtras.Representation {
                 }
             }
 
-            Choice {
+            Setting {
+                key: "anc_level"
                 label: "Nivel de cancelación"
-                visible: panel.status !== null && panel.status.mode === "anc"
-                options: panel.ancLevels
-                value: panel.status ? panel.status.anc_level : undefined
-                onChosen: value => panel.controller.set("anc_level", value)
+                names: panel.ancLevels
+                relevant: panel.status !== null && panel.status.mode === "anc"
+                enabled: panel.status !== null && panel.status.adaptive_anc !== "on"
             }
-            Choice {
+            Setting {
+                key: "transparency_type"
                 label: "Tipo de transparencia"
-                visible: panel.status !== null && panel.status.mode === "transparency"
-                options: panel.transparencyTypes
-                value: panel.status ? panel.status.transparency_type : undefined
-                onChosen: value => panel.controller.set("transparency_type", value)
+                names: panel.transparencyTypes
+                relevant: panel.status !== null && panel.status.mode === "transparency"
             }
-            Choice {
-                objectName: "eq"
+            Setting {
+                key: "eq"
                 label: "Ecualizador"
-                options: panel.equalizers
-                value: panel.status ? panel.status.eq : undefined
-                onChosen: value => panel.controller.set("eq", value)
+                names: panel.equalizers
             }
 
-            Kirigami.Separator { Layout.fillWidth: true }
+            Kirigami.Separator {
+                visible: panel.switches.some(s => s[0] in panel.options)
+                Layout.fillWidth: true
+            }
 
-            Toggle {
-                label: "Detectar si los llevas puestos"
-                value: panel.status ? panel.status.wear_detection : undefined
-                onChosen: value => panel.controller.set("wear_detection", value)
-            }
-            Toggle {
-                label: "Conexión a dos dispositivos"
-                value: panel.status ? panel.status.dual_connection : undefined
-                onChosen: value => panel.controller.set("dual_connection", value)
-            }
-            Toggle {
-                objectName: "auto_answer"
-                label: "Responder llamadas solo"
-                value: panel.status ? panel.status.auto_answer : undefined
-                onChosen: value => panel.controller.set("auto_answer", value)
+            Repeater {
+                model: panel.switches
+                Toggle {
+                    required property var modelData
+                    objectName: modelData[0]
+                    label: modelData[1]
+                    visible: modelData[0] in panel.options
+                    value: panel.status ? panel.status[modelData[0]] : undefined
+                    onChosen: value => panel.controller.set(modelData[0], value)
+                }
             }
 
             PlasmaComponents.Button {
@@ -137,6 +164,7 @@ PlasmaExtras.Representation {
                 text: "Gestos"
                 icon.name: checked ? "arrow-up" : "arrow-down"
                 checkable: true
+                visible: "double_left" in panel.options
                 Layout.fillWidth: true
             }
 
@@ -144,21 +172,11 @@ PlasmaExtras.Representation {
                 model: panel.gestures
                 ColumnLayout {
                     required property var modelData
-                    visible: gesturesButton.checked
+                    visible: gesturesButton.checked && gesturesButton.visible
                     Layout.fillWidth: true
                     PlasmaExtras.Heading { level: 5; text: modelData[1] }
-                    Choice {
-                        label: "Izquierdo"
-                        options: modelData[2]
-                        value: panel.status ? panel.status[modelData[0] + "_left"] : undefined
-                        onChosen: value => panel.controller.set(modelData[0] + "_left", value)
-                    }
-                    Choice {
-                        label: "Derecho"
-                        options: modelData[2]
-                        value: panel.status ? panel.status[modelData[0] + "_right"] : undefined
-                        onChosen: value => panel.controller.set(modelData[0] + "_right", value)
-                    }
+                    Setting { key: modelData[0] + "_left"; label: "Izquierdo"; names: modelData[2] }
+                    Setting { key: modelData[0] + "_right"; label: "Derecho"; names: modelData[2] }
                 }
             }
         }

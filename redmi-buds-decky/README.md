@@ -1,14 +1,11 @@
 # Redmi Buds para Decky
 
-Controla unos Redmi Buds 3 Pro desde el menú rápido de la Steam Deck: batería de cada
-auricular y de la base, modo de sonido, ecualizador, gestos y ajustes.
+Plugin de [Decky Loader](https://decky.xyz) para manejar unos Redmi Buds desde el menú rápido de la
+Steam Deck. Modelos, estado de las pruebas y licencia en el
+[README principal](https://github.com/BoxGod14/redmi-buds-deck).
 
-- `buds.py`: habla con los auriculares. También funciona solo:
-  `python3 buds.py status` o `python3 buds.py set mode transparency`
-- `main.py`: backend de Decky
+- `main.py`: backend
 - `dist/index.js`: interfaz, escrita a mano (no hay que compilar nada)
+- `../comun/buds.py`: habla con los auriculares
 
 Instalar o actualizar: `sudo bash instalar.sh`
-
-El protocolo está portado de [Gadgetbridge](https://gadgetbridge.org), así que este plugin
-se distribuye con su misma licencia, AGPL-3.0.

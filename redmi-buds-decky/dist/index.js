@@ -1,4 +1,4 @@
-// Plugin de Decky para los Redmi Buds 3 Pro. Escrito a mano: no necesita compilarse.
+// Plugin de Decky para los Redmi Buds. Escrito a mano: no necesita compilarse.
 const React = window.SP_REACT;
 const DFL = window.DFL;
 const h = React.createElement;
@@ -18,21 +18,30 @@ const setOption = api.callable("set_option");
 
 const REFRESH_MS = 10000;
 
-const MODES = [["anc", "Ruido"], ["off", "Apagado"], ["transparency", "Transp."]];
-const ANC_LEVELS = [["adaptive", "Adaptativa"], ["light", "Ligera"], ["balanced", "Equilibrada"], ["deep", "Profunda"]];
-const TRANSPARENCY = [["regular", "Normal"], ["voice", "Realzar voces"]];
-const EQ = [["standard", "Estándar"], ["bass", "Graves"], ["treble", "Agudos"], ["voice", "Voz"]];
-const TAP = [
-    ["play_pause", "Reproducir / pausar"], ["next", "Canción siguiente"], ["previous", "Canción anterior"],
-    ["volume_up", "Subir volumen"], ["volume_down", "Bajar volumen"], ["none", "Nada"],
-];
-const LONG = [["sound_mode", "Cambiar modo de sonido"], ["assistant", "Asistente de voz"], ["none", "Nada"]];
+// Textos de cada valor. Lo que se puede elegir en cada modelo lo dice buds.py en "options".
+const MODES = { anc: "Ruido", off: "Apagado", transparency: "Transp." };
+const ANC_LEVELS = { adaptive: "Adaptativa", light: "Ligera", balanced: "Equilibrada", deep: "Profunda" };
+const TRANSPARENCY = { regular: "Normal", voice: "Realzar voces", ambient: "Realzar ambiente" };
+const EQ = {
+    standard: "Estándar", balanced: "Equilibrado", bass: "Graves", treble: "Agudos",
+    voice: "Voz", volume: "Volumen", custom: "Personalizado",
+};
+const TAP = {
+    play_pause: "Reproducir / pausar", next: "Canción siguiente", previous: "Canción anterior",
+    volume_up: "Subir volumen", volume_down: "Bajar volumen", none: "Nada",
+};
+const LONG = { sound_mode: "Cambiar modo de sonido", assistant: "Asistente de voz", none: "Nada" };
+const SWITCHES = {
+    adaptive_anc: "Cancelación adaptativa", adaptive_sound: "Sonido adaptativo",
+    wear_detection: "Detectar si los llevas puestos", dual_connection: "Conexión a dos dispositivos",
+    auto_answer: "Responder llamadas solo",
+};
 const GESTURES = [["double", "Doble toque", TAP], ["triple", "Triple toque", TAP], ["long", "Mantener pulsado", LONG]];
 const SIDES = [["left", "izquierdo"], ["right", "derecho"]];
 
 const PROBLEMS = {
     not_connected: "Los auriculares no están conectados a la Deck. Sácalos de la base o conéctalos desde el menú de Bluetooth.",
-    not_paired: "No hay unos Redmi Buds 3 Pro emparejados con esta Deck.",
+    not_paired: "No hay unos Redmi Buds emparejados con esta Deck.",
     no_response: "Los auriculares no contestan. Acércalos a la Deck y vuelve a intentarlo.",
     rejected: "Los auriculares han rechazado el cambio.",
     bad_request: "Ese ajuste no es válido.",
@@ -56,9 +65,9 @@ function Battery({ label, value }) {
             value && value.charging ? "Cargando" : ""));
 }
 
-function ModeButtons({ value, onChange }) {
+function ModeButtons({ modes, value, onChange }) {
     return h(DFL.Focusable, { "flow-children": "row", style: { display: "flex", gap: "6px", width: "100%" } },
-        MODES.map(([mode, label]) => h(DFL.DialogButton, {
+        modes.map((mode) => h(DFL.DialogButton, {
             key: mode,
             onClick: () => mode !== value && onChange(mode),
             style: {
@@ -67,22 +76,22 @@ function ModeButtons({ value, onChange }) {
                 fontWeight: mode === value ? 700 : 400,
                 opacity: mode === value ? 1 : 0.75,
             },
-        }, label)));
+        }, MODES[mode])));
 }
 
 const Row = ({ children }) => h(DFL.PanelSectionRow, null, children);
 
-const Choice = ({ label, options, value, onChange }) =>
+const Choice = ({ label, names, options, value, disabled, onChange }) =>
     h(Row, null, h(DFL.DropdownItem, {
-        label,
-        rgOptions: options.map(([data, text]) => ({ data, label: text })),
+        label, disabled,
+        rgOptions: options.map((data) => ({ data, label: names[data] })),
         selectedOption: value,
         onChange: (option) => option.data !== value && onChange(option.data),
     }));
 
-const Toggle = ({ label, description, value, onChange }) =>
+const Toggle = ({ label, value, onChange }) =>
     h(Row, null, h(DFL.ToggleField, {
-        label, description, checked: value === "on", onChange: (on) => onChange(on ? "on" : "off"),
+        label, checked: value === "on", onChange: (on) => onChange(on ? "on" : "off"),
     }));
 
 function Content() {
@@ -143,33 +152,31 @@ function Content() {
             }, "Reintentar")));
     }
 
-    const { battery } = status;
+    const { battery, options } = status;
+    const choice = (key, label, names, disabled) => options[key] &&
+        h(Choice, { key, label, names, disabled, options: options[key], value: status[key], onChange: change(key) });
+    const switches = Object.keys(SWITCHES).filter((key) => options[key]);
     return h(React.Fragment, null,
-        h(DFL.PanelSection, { title: "Batería" },
+        h(DFL.PanelSection, { title: status.model },
             h(Row, null, h("div", { style: { display: "flex", gap: "12px", padding: "4px 0" } },
                 h(Battery, { label: "Izquierdo", value: battery.left }),
                 h(Battery, { label: "Derecho", value: battery.right }),
-                h(Battery, { label: "Base", value: battery.case })))),
-        h(DFL.PanelSection, { title: "Sonido" },
-            h(Row, null, h(ModeButtons, { value: status.mode, onChange: change("mode") })),
-            status.mode === "anc" && h(Choice, { label: "Cancelación", options: ANC_LEVELS, value: status.anc_level, onChange: change("anc_level") }),
-            status.mode === "transparency" && h(Choice, { label: "Transparencia", options: TRANSPARENCY, value: status.transparency_type, onChange: change("transparency_type") }),
-            h(Choice, { label: "Ecualizador", options: EQ, value: status.eq, onChange: change("eq") })),
-        h(DFL.PanelSection, { title: "Ajustes" },
-            h(Toggle, { label: "Detectar si los llevas puestos", value: status.wear_detection, onChange: change("wear_detection") }),
-            h(Toggle, { label: "Conexión a dos dispositivos", value: status.dual_connection, onChange: change("dual_connection") }),
-            h(Toggle, { label: "Responder llamadas solo", value: status.auto_answer, onChange: change("auto_answer") }),
-            h(Row, null, h(DFL.ButtonItem, { layout: "below", onClick: () => setShowGestures(!showGestures) },
-                showGestures ? "Ocultar gestos" : "Configurar gestos"))),
-        showGestures && GESTURES.map(([gesture, title, options]) =>
+                h(Battery, { label: "Base", value: battery.case }))),
+            !Object.keys(options).length && h(Row, null,
+                h("div", { style: { fontSize: "13px", opacity: 0.7 } }, "De este modelo solo se puede ver la batería."))),
+        (options.mode || options.eq) && h(DFL.PanelSection, { title: "Sonido" },
+            options.mode && h(Row, null, h(ModeButtons, { modes: options.mode, value: status.mode, onChange: change("mode") })),
+            status.mode === "anc" && choice("anc_level", "Cancelación", ANC_LEVELS, status.adaptive_anc === "on"),
+            status.mode === "transparency" && choice("transparency_type", "Transparencia", TRANSPARENCY),
+            choice("eq", "Ecualizador", EQ)),
+        (switches.length > 0 || options.double_left) && h(DFL.PanelSection, { title: "Ajustes" },
+            switches.map((key) => h(Toggle, { key, label: SWITCHES[key], value: status[key], onChange: change(key) })),
+            options.double_left && h(Row, null,
+                h(DFL.ButtonItem, { layout: "below", onClick: () => setShowGestures(!showGestures) },
+                    showGestures ? "Ocultar gestos" : "Configurar gestos"))),
+        showGestures && options.double_left && GESTURES.map(([gesture, title, names]) =>
             h(DFL.PanelSection, { key: gesture, title },
-                SIDES.map(([side, label]) => h(Choice, {
-                    key: side,
-                    label: `Auricular ${label}`,
-                    options,
-                    value: status[`${gesture}_${side}`],
-                    onChange: change(`${gesture}_${side}`),
-                })))));
+                SIDES.map(([side, label]) => choice(`${gesture}_${side}`, `Auricular ${label}`, names)))));
 }
 
 const plugin = () => ({

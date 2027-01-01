@@ -8,7 +8,7 @@ PlasmoidItem {
 
     Plasmoid.icon: "audio-headphones-symbolic"
     Plasmoid.status: buds.linked ? PlasmaCore.Types.ActiveStatus : PlasmaCore.Types.PassiveStatus
-    toolTipMainText: "Redmi Buds"
+    toolTipMainText: buds.model
     toolTipSubText: buds.summary
     switchWidth: Kirigami.Units.gridUnit * 12
     switchHeight: Kirigami.Units.gridUnit * 12

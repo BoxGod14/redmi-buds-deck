@@ -10,16 +10,23 @@ Item {
     property var status: null
     property string warning: ""
 
-    readonly property bool linked: {
+    // Mismo criterio que buds.py: unos "Buds" con el servicio de control de Xiaomi.
+    readonly property string address: {
         const devices = BluezQt.Manager.connectedDevices;
         for (let i = 0; i < devices.length; ++i) {
-            if (devices[i].remoteName === "Redmi Buds 3 Pro") {
-                return true;
+            const uuids = Array.from(devices[i].uuids);
+            if (/buds/i.test(devices[i].remoteName) && uuids.some(u => u.toLowerCase().startsWith("0000fd2d-"))) {
+                return devices[i].address;
             }
         }
-        return false;
+        return "";
     }
+    readonly property bool linked: address !== ""
     readonly property bool ready: linked && status !== null && status.connected
+    readonly property string model: ready ? status.model : "Redmi Buds"
+    // Lo que admite el modelo. Pasa por texto para que las listas no se rehagan en cada lectura.
+    readonly property string optionsText: JSON.stringify(ready ? status.options : {})
+    readonly property var options: JSON.parse(optionsText)
     readonly property string summary: {
         if (!linked) {
             return "No conectados";
@@ -87,10 +94,10 @@ Item {
             refresh();
         }
     }
-    onLinkedChanged: {
+    onAddressChanged: {
         status = null;
         changes += 1;
-        if (linked) {
+        if (address !== "") { // "linked" puede no haberse actualizado todavía
             poll.interval = 1500; // recién conectados tardan un poco en contestar
             poll.restart();
         } else {
