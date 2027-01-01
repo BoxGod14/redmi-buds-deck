@@ -1,38 +1,42 @@
-# 🎮 Redmi Buds para Decky
+# 🎮 Redmi Buds for Decky
 
-Plugin de [Decky Loader](https://decky.xyz) para manejar unos Redmi Buds desde el menú rápido de la
-Steam Deck. Los modelos compatibles, **cuáles están probados de verdad** y qué hacer si algo falla
-están en el [README principal](../README.md).
+[Decky Loader](https://decky.xyz) plugin to control Redmi Buds from the Steam Deck's Quick Access
+Menu. See the [main README](../README.md) for the supported models, **which ones have actually been
+tested** and what to do if something fails.
 
-## Instalar o actualizar
+## Install or update
 
-Necesitas Decky Loader ya instalado y la contraseña de `sudo`. Desde esta carpeta:
+You need Decky Loader already installed. Download the `.zip` file from the
+[latest release](https://github.com/BoxGod14/redmi-buds-linux/releases/latest) without extracting
+it, enable developer mode in Decky's settings and install the plugin from the ZIP file.
+
+To install from source instead, run this from this folder:
 
 ```
 sudo bash instalar.sh
 ```
 
-El script copia el plugin a `/home/deck/homebrew/plugins` y reinicia Decky, así que mejor sin ningún
-juego abierto.
+The script copies the plugin to `/home/deck/homebrew/plugins` and restarts Decky, so it's best not
+to have a game open.
 
-## Usar
+## Use
 
-Abre el menú rápido (…) > Decky > **Redmi Buds**. La información se actualiza cada 10 segundos
-mientras el panel está abierto; con el panel cerrado no consulta nada.
+Open the Quick Access Menu (…) > Decky > **Redmi Buds**. The information refreshes every 10 seconds
+while the panel is open. Nothing is queried while it's closed.
 
-## Quitar
+## Remove
 
-Desde los ajustes de Decky, en la lista de plugins, o con:
+From the plugin list in Decky's settings, or with:
 
 ```
 sudo rm -r /home/deck/homebrew/plugins/redmi-buds-decky
 sudo systemctl restart plugin_loader
 ```
 
-## Archivos
+## Files
 
-- `main.py`: backend. Ejecuta `buds.py` con el Python del sistema.
-- `dist/index.js`: interfaz, escrita a mano (no hay que compilar nada).
-- `../comun/buds.py`: habla con los auriculares. El instalador lo copia junto al plugin.
+- `main.py`: backend. Runs `buds.py` with the system's Python.
+- `dist/index.js`: interface, written by hand (nothing to build).
+- `../comun/buds.py`: talks to the earbuds. It's copied next to the plugin when installing.
 
-Los registros están en `/home/deck/homebrew/logs/redmi-buds-decky`.
+Logs are in `/home/deck/homebrew/logs/redmi-buds-decky`.

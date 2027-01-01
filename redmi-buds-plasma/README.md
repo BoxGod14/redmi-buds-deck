@@ -1,40 +1,46 @@
-# 🖥️ Redmi Buds para KDE Plasma
+# 🖥️ Redmi Buds for KDE Plasma
 
-Widget para manejar unos Redmi Buds en cualquier Linux con Plasma 6. No hace falta una Steam Deck,
-aunque de momento **solo está probado en SteamOS**. Los modelos compatibles, cuáles están probados
-de verdad y qué hacer si algo falla están en el [README principal](../README.md).
+Widget to control Redmi Buds on any Linux with Plasma 6. You don't need a Steam Deck, although **it
+has only been tested on SteamOS** so far. See the [main README](../README.md) for the supported
+models, which ones have actually been tested and what to do if something fails.
 
-![Widget de Plasma](../capturas/plasma.png)
+![Plasma widget](../capturas/plasma.png)
 
-## Instalar o actualizar
+## Install or update
 
-Necesitas Plasma 6, Python 3 y BlueZ (`bluetoothctl`). Desde esta carpeta, sin `sudo`:
+You need Plasma 6, Python 3 and BlueZ (`bluetoothctl`). Download the `.plasmoid` file from the
+[latest release](https://github.com/BoxGod14/redmi-buds-linux/releases/latest) and run this in the
+folder where you saved it, without `sudo`:
 
 ```
-bash instalar.sh
+kpackagetool6 -t Plasma/Applet -i redmi-buds-plasma-*.plasmoid
 ```
 
-Si al actualizar sigue saliendo la versión anterior, cierra sesión y vuelve a entrar.
+Use `-u` instead of `-i` if you already have it installed. To install or update from source instead,
+run `bash instalar.sh` from this folder.
 
-## Usar
+If you still see the old version after updating, log out and back in.
 
-- **Bandeja del sistema:** el icono aparece solo al conectar los auriculares. Pasa el ratón por
-  encima para ver la batería y haz clic para abrir el panel.
-- **Panel o escritorio:** clic derecho > «Añadir widgets» y busca «Redmi Buds».
+## Use
 
-Si no sale en la bandeja, haz clic derecho en ella, entra en su configuración y activa «Redmi Buds»
-en la lista de elementos.
+- **System tray:** the icon appears when the earbuds connect. Hover over it to see the battery
+  levels and click it to open the panel.
+- **Panel or desktop:** right-click > "Add Widgets" and search for "Redmi Buds".
 
-La información se actualiza cada 10 segundos con el panel abierto y cada 5 minutos con él cerrado.
+If it doesn't show up in the tray, right-click the tray, open its settings and enable "Redmi Buds" in
+the list of entries.
 
-## Quitar
+The information refreshes every 10 seconds while the panel is open and every 5 minutes while it's
+closed.
+
+## Remove
 
 ```
 kpackagetool6 -t Plasma/Applet -r local.redmibuds
 ```
 
-## Archivos
+## Files
 
-- `package/contents/ui/Buds.qml`: estado de los auriculares.
-- `package/contents/ui/Panel.qml`: la interfaz.
-- `../comun/buds.py`: habla con los auriculares. El instalador lo copia dentro del widget.
+- `package/contents/ui/Buds.qml`: state of the earbuds.
+- `package/contents/ui/Panel.qml`: the interface.
+- `../comun/buds.py`: talks to the earbuds. It's copied into the widget when installing.

@@ -1,123 +1,133 @@
-# Redmi Buds en Linux
+# Redmi Buds on Linux
 
-Dos programas independientes para manejar unos auriculares Redmi Buds: batería de cada auricular y
-de la base y, según el modelo, cancelación de ruido, transparencia, ecualizador, gestos y otros
-ajustes. Instala el que necesites, o los dos.
+Two independent programs to control Redmi Buds earbuds: battery level of each earbud and the case
+and, depending on the model, noise cancelling, transparency, equalizer, gestures and other
+settings. Install the one you need, or both.
 
-> **Por ahora solo está validado con unos Redmi Buds 3 Pro.** Los demás [modelos](#modelos) están
-> incluidos, pero sin probar con auriculares de verdad.
+> **So far this has only been validated with Redmi Buds 3 Pro.** The other [models](#models) are
+> included, but have not been tested with real earbuds.
 
-| | 🎮 Plugin de Decky | 🖥️ Widget de KDE Plasma |
+| | 🎮 Decky plugin | 🖥️ KDE Plasma widget |
 |---|---|---|
-| **Para** | Steam Deck en modo juego | Cualquier Linux con Plasma 6, incluido el modo escritorio de la Deck |
-| **Dónde sale** | Menú rápido (…) > Decky | Bandeja del sistema, panel o escritorio |
-| **Necesita** | [Decky Loader](https://decky.xyz) | Python 3 y BlueZ (`bluetoothctl`) |
-| **Instalación** | Con `sudo` | Sin `sudo`, solo para tu usuario |
-| **Probado en** | SteamOS, Decky 3.2.6 | SteamOS, Plasma 6.7.3 |
-| **Más información** | [redmi-buds-decky](redmi-buds-decky) | [redmi-buds-plasma](redmi-buds-plasma) |
+| **For** | Steam Deck in Gaming Mode | Any Linux with Plasma 6, including the Deck's Desktop Mode |
+| **Where it shows up** | Quick Access Menu (…) > Decky | System tray, panel or desktop |
+| **Requires** | [Decky Loader](https://decky.xyz) | Python 3 and BlueZ (`bluetoothctl`) |
+| **Tested on** | SteamOS, Decky 3.2.6 | SteamOS, Plasma 6.7.3 |
+| **More information** | [redmi-buds-decky](redmi-buds-decky) | [redmi-buds-plasma](redmi-buds-plasma) |
 
-![Widget de Plasma](capturas/plasma.png)
+The interface is only available in Spanish for now.
 
-## Instalación
+![Plasma widget](capturas/plasma.png)
 
-Descarga el código:
+## Installation
+
+Pair and connect the earbuds as usual, from your Bluetooth settings. Then download the program you
+need from the [latest release](https://github.com/BoxGod14/redmi-buds-linux/releases/latest):
+
+- **Decky:** download the `.zip` file and don't extract it. Enable developer mode in Decky's
+  settings, then use the developer section to install a plugin from a ZIP file.
+- **KDE Plasma:** download the `.plasmoid` file and run this in the folder where you saved it,
+  without `sudo`:
+
+  ```
+  kpackagetool6 -t Plasma/Applet -i redmi-buds-plasma-*.plasmoid
+  ```
+
+To **update**, download the new version and repeat the steps. For the widget, use `-u` instead of
+`-i`. Each program's page explains how to remove it.
+
+### From source
 
 ```
 git clone https://github.com/BoxGod14/redmi-buds-linux.git
 cd redmi-buds-linux
+sudo bash redmi-buds-decky/instalar.sh   # Decky plugin
+bash redmi-buds-plasma/instalar.sh       # KDE Plasma widget
 ```
 
-Instala el plugin de Decky, el widget o los dos:
+To update, run `git pull` and install again.
 
-```
-sudo bash redmi-buds-decky/instalar.sh
-bash redmi-buds-plasma/instalar.sh
-```
+## Models
 
-Para **actualizar**, ejecuta `git pull` en esa carpeta y repite la instalación. Cómo quitarlos está
-en la página de cada uno.
+**I have only been able to test this with Redmi Buds 3 Pro.** I don't own the other models: what
+each one supports is taken from the [Gadgetbridge](https://gadgetbridge.org) source code, which I
+trust, and has only been checked against simulated earbuds. Some things may not work as expected.
 
-Los auriculares se emparejan y conectan como siempre, desde los ajustes de Bluetooth.
-
-## Modelos
-
-**Solo he podido probarlo con unos Redmi Buds 3 Pro.** No tengo los demás modelos: lo que admite
-cada uno está sacado del código de [Gadgetbridge](https://gadgetbridge.org), del que me fío, y
-comprobado únicamente con auriculares simulados. Puede que algo no funcione como debería.
-
-| Modelo | Probado | Ruido y transparencia | Ecualizador | Gestos | Otros ajustes |
+| Model | Tested | Noise cancelling and transparency | Equalizer | Gestures | Other settings |
 |---|---|---|---|---|---|
-| Redmi Buds 3 Pro | ✅ Sí | Sí, con niveles | Sí | Sí | Detección de uso, conexión doble, respuesta automática |
-| Redmi Buds 5 Pro, 6 y 6 Pro | ❔ No | Sí, con niveles | Sí | Sí | Los de los 3 Pro, cancelación y sonido adaptativos |
-| Redmi Buds 6 Lite | ❔ No | Sí | No | Sí | Respuesta automática |
-| Redmi Buds 6 Active | ❔ No | No | Sí | Sí | No |
-| Redmi Buds 8 Active | ❔ No | No | Sí | Sí | Conexión doble, sonido adaptativo |
-| Redmi Buds 8 Lite | ❔ No | No | Sí | Sí | No |
+| Redmi Buds 3 Pro | ✅ Yes | Yes, with levels | Yes | Yes | Wear detection, dual connection, auto-answer |
+| Redmi Buds 5 Pro, 6 and 6 Pro | ❔ No | Yes, with levels | Yes | Yes | Same as the 3 Pro, plus adaptive noise cancelling and adaptive sound |
+| Redmi Buds 6 Lite | ❔ No | Yes | No | Yes | Auto-answer |
+| Redmi Buds 6 Active | ❔ No | No | Yes | Yes | No |
+| Redmi Buds 8 Active | ❔ No | No | Yes | Yes | Dual connection, adaptive sound |
+| Redmi Buds 8 Lite | ❔ No | No | Yes | Yes | No |
 | Redmi Buds 4 Active | ❔ No | No | No | No | No |
 
-- La batería debería verse en todos. Con otros Redmi Buds que no estén en la lista se intenta leer
-  solo la batería.
-- El nombre tiene que coincidir entero: unos «Redmi Buds 5» no son unos «Redmi Buds 5 Pro». El tuyo
-  sale en los ajustes de Bluetooth.
+- Battery levels should work on all of them. For Redmi Buds that are not on the list, only the
+  battery is read, if possible.
+- The name has to match exactly: "Redmi Buds 5" are not "Redmi Buds 5 Pro". You can find yours in
+  your Bluetooth settings.
 
-Todavía no se puede editar el ecualizador personalizado, configurar el toque simple ni hacer
-sonar los auriculares para encontrarlos.
+Editing the custom equalizer, configuring the single tap and making the earbuds ring to find them
+are not supported yet.
 
-## Si algo no funciona
+## Troubleshooting
 
-- **«No conectados»:** conéctalos desde los ajustes de Bluetooth. Estos programas no los conectan.
-- **«No contestan»:** acércalos y espera unos segundos.
-- **Solo sale la batería:** tu modelo no está en la lista o los auriculares tienen otro nombre.
-- **Falta el nivel de cancelación o el tipo de transparencia:** cada uno aparece solo con su modo
-  activado, porque los auriculares no informan del otro.
-- **La batería de la base no cambia:** probablemente sea la última que conocen los auriculares, de
-  cuando estuvieron dentro.
-- **Hay dos Redmi Buds conectados a la vez:** solo se manejan unos. Desconecta los otros.
+- **"No conectados" (not connected):** connect the earbuds from your Bluetooth settings. These
+  programs don't connect them for you.
+- **"No contestan" (not responding):** bring them closer and wait a few seconds.
+- **Only the battery is shown:** your model is not on the list, or the earbuds have a different name.
+- **The noise cancelling level or transparency type is missing:** each one only appears while its
+  mode is active, because the earbuds don't report the other one.
+- **The case battery doesn't change:** it is probably the last value the earbuds know, from when
+  they were inside the case.
+- **Two pairs of Redmi Buds are connected at once:** only one is controlled. Disconnect the other.
 
-## ¿Sigue fallando? ¿Tienes otro modelo?
+## Still not working? Have another model?
 
-Estamos abiertos a cambios. [Abre una incidencia](https://github.com/BoxGod14/redmi-buds-linux/issues)
-si algo va mal, y también si funciona: así puedo marcar tu modelo como probado. Ayuda mucho incluir:
+Contributions are welcome. [Open an issue](https://github.com/BoxGod14/redmi-buds-linux/issues) if
+something goes wrong, and also if it works, so I can mark your model as tested. It helps a lot to
+include:
 
-- El modelo exacto.
-- Si usas el plugin o el widget, y en qué sistema.
-- Lo que devuelve esta orden con los auriculares conectados. Solo lee, no cambia nada, y no incluye
-  su dirección Bluetooth:
+- The exact model.
+- Whether you use the plugin or the widget, and on which system.
+- The output of this command with the earbuds connected, run from a copy of this repository. It only
+  reads, it doesn't change anything, and it doesn't include their Bluetooth address:
 
   ```
   python3 comun/buds.py status
   ```
 
-Si quieres arreglarlo tú, haz un fork y envía un *pull request*. Reviso todos los cambios antes de
-incorporarlos.
+If you want to fix it yourself, fork the repository and send a pull request. I review every change
+before merging it.
 
-## Cómo está hecho
+## How it works
 
-| Carpeta | Contenido |
+| Folder | Contents |
 |---|---|
-| `comun` | `buds.py`, que habla con los auriculares, y sus pruebas. Es lo único que comparten |
-| `redmi-buds-decky` | Plugin de Decky |
-| `redmi-buds-plasma` | Widget de KDE Plasma |
+| `comun` | `buds.py`, which talks to the earbuds, and its tests. It's the only part both programs share |
+| `redmi-buds-decky` | Decky plugin |
+| `redmi-buds-plasma` | KDE Plasma widget |
 
-`buds.py` también se puede usar desde la terminal:
+You can also use `buds.py` from the terminal:
 
 ```
 python3 comun/buds.py status
 python3 comun/buds.py set mode transparency
 ```
 
-Los ajustes y valores que admite tu modelo salen en `options` al ejecutar `status`.
+The settings and values your model supports are listed under `options` in the output of `status`.
 
-**Para añadir un modelo**, ponlo en la tabla `MODELS` de `comun/buds.py` con lo que admite. Las
-interfaces se adaptan solas. Después pasa las pruebas, que usan auriculares simulados, y vuelve a
-instalar el programa que uses:
+**To add a model**, add it to the `MODELS` table in `comun/buds.py` with the settings it supports.
+Both interfaces adapt to it automatically. Then run the tests, which use simulated earbuds, and
+reinstall the program you use:
 
 ```
 cd comun && python3 -m unittest -v test_buds
 ```
 
-## Licencia
+## License
 
-AGPL-3.0. El protocolo y los datos de cada modelo están sacados de
-[Gadgetbridge](https://gadgetbridge.org), Copyright (C) 2024 Jonathan Gobbo y colaboradores. Este
-proyecto no tiene relación con Xiaomi ni con Gadgetbridge.
+AGPL-3.0. The protocol and the data for each model come from
+[Gadgetbridge](https://gadgetbridge.org), Copyright (C) 2024 Jonathan Gobbo and contributors. This
+project is not affiliated with Xiaomi or Gadgetbridge.
