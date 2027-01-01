@@ -4,6 +4,9 @@ Dos programas independientes para manejar unos auriculares Redmi Buds: batería 
 de la base y, según el modelo, cancelación de ruido, transparencia, ecualizador, gestos y otros
 ajustes. Instala el que necesites, o los dos.
 
+> **Por ahora solo está validado con unos Redmi Buds 3 Pro.** Los demás [modelos](#modelos) están
+> incluidos, pero sin probar con auriculares de verdad.
+
 | | 🎮 Plugin de Decky | 🖥️ Widget de KDE Plasma |
 |---|---|---|
 | **Para** | Steam Deck en modo juego | Cualquier Linux con Plasma 6, incluido el modo escritorio de la Deck |
