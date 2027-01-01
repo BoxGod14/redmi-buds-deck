@@ -5,8 +5,8 @@ import org.kde.plasma.components as PlasmaComponents
 RowLayout {
     id: row
     property alias label: title.text
-    property var options: [] // valores que se pueden elegir
-    property var names: ({}) // texto de cada valor
+    property var options: [] // values to choose from
+    property var names: ({}) // text of each value
     property var value
     signal chosen(string value)
 
@@ -28,7 +28,7 @@ RowLayout {
         onModelChanged: currentIndex = Qt.binding(current)
         onActivated: index => {
             row.chosen(row.options[index]);
-            currentIndex = Qt.binding(current); // al elegir se pierde el enlace
+            currentIndex = Qt.binding(current); // choosing breaks the binding
         }
     }
 }

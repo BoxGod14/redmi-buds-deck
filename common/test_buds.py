@@ -1,7 +1,7 @@
-"""Pruebas con unos auriculares simulados. Ejecutar con:  python3 -m unittest -v test_buds
+"""Tests with simulated earbuds. Run with:  python3 -m unittest -v test_buds
 
-Comprueban que el codigo hace lo que dice la tabla de modelos, no que la tabla sea
-correcta: eso solo se puede saber con unos auriculares de verdad.
+They check that the code does what the model table says, not that the table is
+right: only real earbuds can tell that.
 """
 import socket
 import threading
@@ -12,7 +12,7 @@ import buds
 
 
 class FakeBuds(threading.Thread):
-    """Habla el protocolo como unos auriculares: a lo que no conoce, no contesta."""
+    """Speaks the protocol like real earbuds: no answer to what it doesn't know."""
 
     def __init__(self, features):
         super().__init__(daemon=True)
@@ -113,7 +113,7 @@ class ModelTest(unittest.TestCase):
                     for value in values:
                         result = device.set(key, value)
                         self.assertEqual((result[key], result.get("error")), (value, None), key)
-                self.assertLessEqual(set(fake.asked), set(fake.configs), "pregunta por algo que no tiene")
+                self.assertLessEqual(set(fake.asked), set(fake.configs), "asks for something it does not have")
                 device.close()
 
     def test_names(self):
@@ -136,7 +136,7 @@ class ModelTest(unittest.TestCase):
 
     def test_rejects_what_the_model_lacks(self):
         device, _ = self.connect("Redmi Buds 6 Active")
-        for key, value in (("mode", "anc"), ("double_left", "none"), ("eq", "inventado")):
+        for key, value in (("mode", "anc"), ("double_left", "none"), ("eq", "made_up")):
             with self.assertRaises(buds.BudsError) as error:
                 device.set(key, value)
             self.assertEqual(error.exception.reason, "bad_request")

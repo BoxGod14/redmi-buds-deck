@@ -1,12 +1,12 @@
-// Plugin de Decky para los Redmi Buds. Escrito a mano: no necesita compilarse.
+// Decky plugin for Redmi Buds. Written by hand: there is nothing to build.
 const React = window.SP_REACT;
 const DFL = window.DFL;
 const h = React.createElement;
 const { useState, useEffect, useRef } = React;
 
-const NAME = "Redmi Buds"; // debe coincidir con plugin.json
+const NAME = "Redmi Buds"; // must match plugin.json
 const loader = window.__DECKY_SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED_deckyLoaderAPIInit;
-if (!loader) throw new Error("No se encuentra la API de Decky Loader");
+if (!loader) throw new Error("Decky Loader API not found");
 let api;
 try {
     api = loader.connect(2, NAME);
@@ -18,34 +18,78 @@ const setOption = api.callable("set_option");
 
 const REFRESH_MS = 10000;
 
-// Textos de cada valor. Lo que se puede elegir en cada modelo lo dice buds.py en "options".
-const MODES = { anc: "Ruido", off: "Apagado", transparency: "Transp." };
-const ANC_LEVELS = { adaptive: "Adaptativa", light: "Ligera", balanced: "Equilibrada", deep: "Profunda" };
-const TRANSPARENCY = { regular: "Normal", voice: "Realzar voces", ambient: "Realzar ambiente" };
+// Translations, by the English text. Steam's language is used, and English if it's not here.
+// To add a language, copy "es" with its two-letter code and translate the right-hand side.
+const TRANSLATIONS = {
+    es: {
+        "ANC": "Ruido", "Off": "Apagado", "Transp.": "Transp.",
+        "Adaptive": "Adaptativo", "Light": "Ligero", "Balanced": "Equilibrado", "Deep": "Profundo",
+        "Regular": "Normal", "Enhance voices": "Realzar voces", "Enhance ambient sound": "Realzar ambiente",
+        "Standard": "Estándar", "Bass": "Graves", "Treble": "Agudos", "Voice": "Voz", "Volume": "Volumen",
+        "Custom": "Personalizado",
+        "Play / pause": "Reproducir / pausar", "Next track": "Canción siguiente", "Previous track": "Canción anterior",
+        "Volume up": "Subir volumen", "Volume down": "Bajar volumen", "None": "Nada",
+        "Change sound mode": "Cambiar modo de sonido", "Voice assistant": "Asistente de voz",
+        "Adaptive noise cancelling": "Cancelación adaptativa", "Adaptive sound": "Sonido adaptativo",
+        "Wear detection": "Detectar si los llevas puestos", "Connect to two devices": "Conexión a dos dispositivos",
+        "Answer calls automatically": "Responder llamadas solo",
+        "Double tap": "Doble toque", "Triple tap": "Triple toque", "Touch and hold": "Mantener pulsado",
+        "Left earbud": "Auricular izquierdo", "Right earbud": "Auricular derecho",
+        "Left": "Izquierdo", "Right": "Derecho", "Case": "Base", "Charging": "Cargando",
+        "Sound": "Sonido", "ANC level": "Nivel de ANC", "Transparency": "Transparencia", "Equalizer": "Ecualizador",
+        "Settings": "Ajustes", "Set up gestures": "Configurar gestos", "Hide gestures": "Ocultar gestos",
+        "Only the battery is available for this model.": "De este modelo solo se puede ver la batería.",
+        "Try again": "Reintentar",
+        "The change was not applied.": "El cambio no se ha aplicado.",
+        "The earbuds are not connected to the Deck. Take them out of the case or connect them from the Bluetooth menu.":
+            "Los auriculares no están conectados a la Deck. Sácalos de la base o conéctalos desde el menú de Bluetooth.",
+        "There are no Redmi Buds paired with this Deck.": "No hay unos Redmi Buds emparejados con esta Deck.",
+        "The earbuds are not responding. Bring them closer to the Deck and try again.":
+            "Los auriculares no contestan. Acércalos a la Deck y vuelve a intentarlo.",
+        "The earbuds rejected the change.": "Los auriculares han rechazado el cambio.",
+        "That setting is not valid.": "Ese ajuste no es válido.",
+        "Something went wrong in the plugin. See Decky's logs for details.":
+            "Algo ha fallado en el plugin. El detalle está en los registros de Decky.",
+    },
+};
+
+function tr(text) {
+    for (const locale of window.LocalizationManager?.m_rgLocalesToUse ?? []) {
+        const language = locale.toLowerCase().split("-")[0]; // "es-419" is also "es"
+        if (language === "en") break;
+        if (TRANSLATIONS[language]) return TRANSLATIONS[language][text] ?? text;
+    }
+    return text;
+}
+
+// Text of each value, translated when shown. buds.py says in "options" which ones each model has.
+const MODES = { anc: "ANC", off: "Off", transparency: "Transp." };
+const ANC_LEVELS = { adaptive: "Adaptive", light: "Light", balanced: "Balanced", deep: "Deep" };
+const TRANSPARENCY = { regular: "Regular", voice: "Enhance voices", ambient: "Enhance ambient sound" };
 const EQ = {
-    standard: "Estándar", balanced: "Equilibrado", bass: "Graves", treble: "Agudos",
-    voice: "Voz", volume: "Volumen", custom: "Personalizado",
+    standard: "Standard", balanced: "Balanced", bass: "Bass", treble: "Treble",
+    voice: "Voice", volume: "Volume", custom: "Custom",
 };
 const TAP = {
-    play_pause: "Reproducir / pausar", next: "Canción siguiente", previous: "Canción anterior",
-    volume_up: "Subir volumen", volume_down: "Bajar volumen", none: "Nada",
+    play_pause: "Play / pause", next: "Next track", previous: "Previous track",
+    volume_up: "Volume up", volume_down: "Volume down", none: "None",
 };
-const LONG = { sound_mode: "Cambiar modo de sonido", assistant: "Asistente de voz", none: "Nada" };
+const LONG = { sound_mode: "Change sound mode", assistant: "Voice assistant", none: "None" };
 const SWITCHES = {
-    adaptive_anc: "Cancelación adaptativa", adaptive_sound: "Sonido adaptativo",
-    wear_detection: "Detectar si los llevas puestos", dual_connection: "Conexión a dos dispositivos",
-    auto_answer: "Responder llamadas solo",
+    adaptive_anc: "Adaptive noise cancelling", adaptive_sound: "Adaptive sound",
+    wear_detection: "Wear detection", dual_connection: "Connect to two devices",
+    auto_answer: "Answer calls automatically",
 };
-const GESTURES = [["double", "Doble toque", TAP], ["triple", "Triple toque", TAP], ["long", "Mantener pulsado", LONG]];
-const SIDES = [["left", "izquierdo"], ["right", "derecho"]];
+const GESTURES = [["double", "Double tap", TAP], ["triple", "Triple tap", TAP], ["long", "Touch and hold", LONG]];
+const SIDES = [["left", "Left earbud"], ["right", "Right earbud"]];
 
 const PROBLEMS = {
-    not_connected: "Los auriculares no están conectados a la Deck. Sácalos de la base o conéctalos desde el menú de Bluetooth.",
-    not_paired: "No hay unos Redmi Buds emparejados con esta Deck.",
-    no_response: "Los auriculares no contestan. Acércalos a la Deck y vuelve a intentarlo.",
-    rejected: "Los auriculares han rechazado el cambio.",
-    bad_request: "Ese ajuste no es válido.",
-    internal: "Algo ha fallado en el plugin. El detalle está en los registros de Decky.",
+    not_connected: "The earbuds are not connected to the Deck. Take them out of the case or connect them from the Bluetooth menu.",
+    not_paired: "There are no Redmi Buds paired with this Deck.",
+    no_response: "The earbuds are not responding. Bring them closer to the Deck and try again.",
+    rejected: "The earbuds rejected the change.",
+    bad_request: "That setting is not valid.",
+    internal: "Something went wrong in the plugin. See Decky's logs for details.",
 };
 
 const Icon = () =>
@@ -62,7 +106,7 @@ function Battery({ label, value }) {
         h("div", { style: { height: "4px", borderRadius: "2px", background: "rgba(255,255,255,.15)", overflow: "hidden" } },
             h("div", { style: { width: `${level}%`, height: "100%", background: batteryColor(level) } })),
         h("div", { style: { fontSize: "11px", opacity: 0.7, height: "16px", lineHeight: "16px" } },
-            value && value.charging ? "Cargando" : ""));
+            value && value.charging ? tr("Charging") : ""));
 }
 
 function ModeButtons({ modes, value, onChange }) {
@@ -76,7 +120,7 @@ function ModeButtons({ modes, value, onChange }) {
                 fontWeight: mode === value ? 700 : 400,
                 opacity: mode === value ? 1 : 0.75,
             },
-        }, MODES[mode])));
+        }, tr(MODES[mode]))));
 }
 
 const Row = ({ children }) => h(DFL.PanelSectionRow, null, children);
@@ -84,7 +128,7 @@ const Row = ({ children }) => h(DFL.PanelSectionRow, null, children);
 const Choice = ({ label, names, options, value, disabled, onChange }) =>
     h(Row, null, h(DFL.DropdownItem, {
         label, disabled,
-        rgOptions: options.map((data) => ({ data, label: names[data] })),
+        rgOptions: options.map((data) => ({ data, label: tr(names[data]) })),
         selectedOption: value,
         onChange: (option) => option.data !== value && onChange(option.data),
     }));
@@ -98,7 +142,7 @@ function Content() {
     const [status, setStatus] = useState(null);
     const [showGestures, setShowGestures] = useState(false);
     const alive = useRef(true);
-    const changes = useRef(0); // una lectura que empezo antes de un cambio ya no vale
+    const changes = useRef(0); // a read started before a change is out of date
 
     const fetchStatus = (call, previous) => {
         const turn = changes.current;
@@ -108,9 +152,9 @@ function Content() {
                 if (!alive.current || turn !== changes.current) return;
                 const failedChange = previous && (!result.connected || result.error);
                 if (failedChange) {
-                    api.toaster.toast({ title: NAME, body: PROBLEMS[result.reason] || "El cambio no se ha aplicado." });
+                    api.toaster.toast({ title: NAME, body: tr(PROBLEMS[result.reason] || "The change was not applied.") });
                 }
-                // Si se rechaza un cambio los auriculares siguen ahi: se vuelve a lo que habia.
+                // If a change is rejected the earbuds are still there: go back to the previous state.
                 const stillThere = result.reason === "rejected" || result.reason === "bad_request";
                 setStatus(failedChange && stillThere ? previous : result);
             });
@@ -142,14 +186,14 @@ function Content() {
     }
     if (!status.connected) {
         return h(DFL.PanelSection, null,
-            h(Row, null, h("div", { style: { padding: "8px 0", fontSize: "14px" } }, PROBLEMS[status.reason] || PROBLEMS.internal)),
+            h(Row, null, h("div", { style: { padding: "8px 0", fontSize: "14px" } }, tr(PROBLEMS[status.reason] || PROBLEMS.internal))),
             h(Row, null, h(DFL.ButtonItem, {
                 layout: "below",
                 onClick: () => {
                     setStatus(null);
                     refresh();
                 },
-            }, "Reintentar")));
+            }, tr("Try again"))));
     }
 
     const { battery, options } = status;
@@ -159,24 +203,24 @@ function Content() {
     return h(React.Fragment, null,
         h(DFL.PanelSection, { title: status.model },
             h(Row, null, h("div", { style: { display: "flex", gap: "12px", padding: "4px 0" } },
-                h(Battery, { label: "Izquierdo", value: battery.left }),
-                h(Battery, { label: "Derecho", value: battery.right }),
-                h(Battery, { label: "Base", value: battery.case }))),
+                h(Battery, { label: tr("Left"), value: battery.left }),
+                h(Battery, { label: tr("Right"), value: battery.right }),
+                h(Battery, { label: tr("Case"), value: battery.case }))),
             !Object.keys(options).length && h(Row, null,
-                h("div", { style: { fontSize: "13px", opacity: 0.7 } }, "De este modelo solo se puede ver la batería."))),
-        (options.mode || options.eq) && h(DFL.PanelSection, { title: "Sonido" },
+                h("div", { style: { fontSize: "13px", opacity: 0.7 } }, tr("Only the battery is available for this model.")))),
+        (options.mode || options.eq) && h(DFL.PanelSection, { title: tr("Sound") },
             options.mode && h(Row, null, h(ModeButtons, { modes: options.mode, value: status.mode, onChange: change("mode") })),
-            status.mode === "anc" && choice("anc_level", "Cancelación", ANC_LEVELS, status.adaptive_anc === "on"),
-            status.mode === "transparency" && choice("transparency_type", "Transparencia", TRANSPARENCY),
-            choice("eq", "Ecualizador", EQ)),
-        (switches.length > 0 || options.double_left) && h(DFL.PanelSection, { title: "Ajustes" },
-            switches.map((key) => h(Toggle, { key, label: SWITCHES[key], value: status[key], onChange: change(key) })),
+            status.mode === "anc" && choice("anc_level", tr("ANC level"), ANC_LEVELS, status.adaptive_anc === "on"),
+            status.mode === "transparency" && choice("transparency_type", tr("Transparency"), TRANSPARENCY),
+            choice("eq", tr("Equalizer"), EQ)),
+        (switches.length > 0 || options.double_left) && h(DFL.PanelSection, { title: tr("Settings") },
+            switches.map((key) => h(Toggle, { key, label: tr(SWITCHES[key]), value: status[key], onChange: change(key) })),
             options.double_left && h(Row, null,
                 h(DFL.ButtonItem, { layout: "below", onClick: () => setShowGestures(!showGestures) },
-                    showGestures ? "Ocultar gestos" : "Configurar gestos"))),
+                    tr(showGestures ? "Hide gestures" : "Set up gestures")))),
         showGestures && options.double_left && GESTURES.map(([gesture, title, names]) =>
-            h(DFL.PanelSection, { key: gesture, title },
-                SIDES.map(([side, label]) => choice(`${gesture}_${side}`, `Auricular ${label}`, names)))));
+            h(DFL.PanelSection, { key: gesture, title: tr(title) },
+                SIDES.map(([side, label]) => choice(`${gesture}_${side}`, tr(label), names)))));
 }
 
 const plugin = () => ({

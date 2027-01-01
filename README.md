@@ -15,9 +15,10 @@ settings. Install the one you need, or both.
 | **Tested on** | SteamOS, Decky 3.2.6 | SteamOS, Plasma 6.7.3 |
 | **More information** | [redmi-buds-decky](redmi-buds-decky) | [redmi-buds-plasma](redmi-buds-plasma) |
 
-The interface is only available in Spanish for now.
+Both follow the language of your system: Spanish if it is set to Spanish, and English otherwise.
+Other languages are [easy to add](#how-it-works).
 
-![Plasma widget](capturas/plasma.png)
+![Plasma widget](screenshots/plasma.png)
 
 ## Installation
 
@@ -41,8 +42,8 @@ To **update**, download the new version and repeat the steps. For the widget, us
 ```
 git clone https://github.com/BoxGod14/redmi-buds-linux.git
 cd redmi-buds-linux
-sudo bash redmi-buds-decky/instalar.sh   # Decky plugin
-bash redmi-buds-plasma/instalar.sh       # KDE Plasma widget
+sudo bash redmi-buds-decky/install.sh  # Decky plugin
+bash redmi-buds-plasma/install.sh      # KDE Plasma widget
 ```
 
 To update, run `git pull` and install again.
@@ -73,9 +74,9 @@ are not supported yet.
 
 ## Troubleshooting
 
-- **"No conectados" (not connected):** connect the earbuds from your Bluetooth settings. These
+- **Not connected:** connect the earbuds from your Bluetooth settings. These
   programs don't connect them for you.
-- **"No contestan" (not responding):** bring them closer and wait a few seconds.
+- **Not responding:** bring them closer and wait a few seconds.
 - **Only the battery is shown:** your model is not on the list, or the earbuds have a different name.
 - **The noise cancelling level or transparency type is missing:** each one only appears while its
   mode is active, because the earbuds don't report the other one.
@@ -95,7 +96,7 @@ include:
   reads, it doesn't change anything, and it doesn't include their Bluetooth address:
 
   ```
-  python3 comun/buds.py status
+  python3 common/buds.py status
   ```
 
 If you want to fix it yourself, fork the repository and send a pull request. I review every change
@@ -105,26 +106,31 @@ before merging it.
 
 | Folder | Contents |
 |---|---|
-| `comun` | `buds.py`, which talks to the earbuds, and its tests. It's the only part both programs share |
+| `common` | `buds.py`, which talks to the earbuds, and its tests. It's the only part both programs share |
 | `redmi-buds-decky` | Decky plugin |
 | `redmi-buds-plasma` | KDE Plasma widget |
 
 You can also use `buds.py` from the terminal:
 
 ```
-python3 comun/buds.py status
-python3 comun/buds.py set mode transparency
+python3 common/buds.py status
+python3 common/buds.py set mode transparency
 ```
 
 The settings and values your model supports are listed under `options` in the output of `status`.
 
-**To add a model**, add it to the `MODELS` table in `comun/buds.py` with the settings it supports.
+**To add a model**, add it to the `MODELS` table in `common/buds.py` with the settings it supports.
 Both interfaces adapt to it automatically. Then run the tests, which use simulated earbuds, and
 reinstall the program you use:
 
 ```
-cd comun && python3 -m unittest -v test_buds
+cd common && python3 -m unittest -v test_buds
 ```
+
+**To add a language**, copy the `es` block in the `TRANSLATIONS` table, change `es` to the two-letter
+code of the language and translate the texts. Each program has its own table: it's at the top of
+`redmi-buds-decky/dist/index.js` and in `redmi-buds-plasma/package/contents/ui/i18n.js`. Anything
+left untranslated is shown in English.
 
 ## License
 

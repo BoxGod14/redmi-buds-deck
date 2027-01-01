@@ -13,7 +13,7 @@ it, enable developer mode in Decky's settings and install the plugin from the ZI
 To install from source instead, run this from this folder:
 
 ```
-sudo bash instalar.sh
+sudo bash install.sh
 ```
 
 The script copies the plugin to `/home/deck/homebrew/plugins` and restarts Decky, so it's best not
@@ -37,6 +37,6 @@ sudo systemctl restart plugin_loader
 
 - `main.py`: backend. Runs `buds.py` with the system's Python.
 - `dist/index.js`: interface, written by hand (nothing to build).
-- `../comun/buds.py`: talks to the earbuds. It's copied next to the plugin when installing.
+- `../common/buds.py`: talks to the earbuds. It's copied next to the plugin when installing.
 
 Logs are in `/home/deck/homebrew/logs/redmi-buds-decky`.

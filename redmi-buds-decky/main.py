@@ -10,10 +10,10 @@ TIMEOUT = 25
 
 
 class Plugin:
-    lock = asyncio.Lock()  # una sola conexion de control a la vez
+    lock = asyncio.Lock()  # one control connection at a time
 
     async def _main(self):
-        decky.logger.info("Redmi Buds cargado")
+        decky.logger.info("Redmi Buds loaded")
 
     async def _unload(self):
         pass
@@ -25,8 +25,8 @@ class Plugin:
         return await self._run("set", str(key), str(value))
 
     async def _run(self, *args):
-        # Se usa el Python del sistema: el que trae Decky puede no incluir Bluetooth,
-        # y sus bibliotecas (LD_LIBRARY_PATH) no deben llegar a otros programas.
+        # Uses the system's Python: the one bundled with Decky may lack Bluetooth,
+        # and its libraries (LD_LIBRARY_PATH) must not leak into other programs.
         env = {k: v for k, v in os.environ.items() if k not in ("LD_LIBRARY_PATH", "LD_PRELOAD")}
         async with self.lock:
             process = None
@@ -45,7 +45,7 @@ class Plugin:
                 if process and process.returncode is None:
                     process.kill()
                     await process.wait()
-                decky.logger.error("Fallo en %s: %r", args, e)
+                decky.logger.error("%s failed: %r", args, e)
                 return {"connected": False, "reason": "internal", "detail": repr(e)}
         if result.get("reason") in ("no_response", "rejected", "bad_request") or result.get("error"):
             decky.logger.warning("%s: %s", args, result)

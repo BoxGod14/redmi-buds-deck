@@ -5,7 +5,7 @@
   "api_version": 1,
   "publish": {
     "tags": ["audio", "bluetooth", "headphones", "battery"],
-    "description": "Bateria, cancelacion de ruido, transparencia, ecualizador y gestos de los Redmi Buds.",
+    "description": "Battery, noise cancelling, transparency, equalizer and gestures for Redmi Buds.",
     "image": ""
   }
 }

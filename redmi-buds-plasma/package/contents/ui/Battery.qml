@@ -3,10 +3,11 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 import org.kde.plasma.extras as PlasmaExtras
+import "i18n.js" as I18n
 
 ColumnLayout {
     property alias label: title.text
-    property var value: null // { level, charging } o null si no se sabe
+    property var value: null // { level, charging }, or null if unknown
 
     spacing: Kirigami.Units.smallSpacing
     Layout.fillWidth: true
@@ -30,7 +31,7 @@ ColumnLayout {
         Layout.fillWidth: true
     }
     PlasmaComponents.Label {
-        text: "Cargando"
+        text: I18n.tr("Charging")
         opacity: value && value.charging ? 0.75 : 0
         font: Kirigami.Theme.smallFont
         Layout.alignment: Qt.AlignHCenter

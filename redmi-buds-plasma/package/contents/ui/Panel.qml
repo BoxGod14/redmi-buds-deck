@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 import org.kde.plasma.extras as PlasmaExtras
+import "i18n.js" as I18n
 
 PlasmaExtras.Representation {
     id: panel
@@ -10,30 +11,39 @@ PlasmaExtras.Representation {
     required property var controller
     readonly property var status: controller.ready ? controller.status : null
 
-    readonly property var options: controller.options // lo que admite este modelo
+    readonly property var options: controller.options // what this model supports
 
-    readonly property var modes: ({ anc: "Cancelación", off: "Apagado", transparency: "Transparencia" })
-    readonly property var ancLevels: ({ adaptive: "Adaptativa", light: "Ligera", balanced: "Equilibrada", deep: "Profunda" })
-    readonly property var transparencyTypes: ({ regular: "Normal", voice: "Realzar voces", ambient: "Realzar ambiente" })
+    readonly property var modes: ({
+        anc: I18n.tr("ANC"), off: I18n.tr("Off"), transparency: I18n.tr("Transparency")
+    })
+    readonly property var ancLevels: ({
+        adaptive: I18n.tr("Adaptive"), light: I18n.tr("Light"), balanced: I18n.tr("Balanced"), deep: I18n.tr("Deep")
+    })
+    readonly property var transparencyTypes: ({
+        regular: I18n.tr("Regular"), voice: I18n.tr("Enhance voices"), ambient: I18n.tr("Enhance ambient sound")
+    })
     readonly property var equalizers: ({
-        standard: "Estándar", balanced: "Equilibrado", bass: "Graves", treble: "Agudos",
-        voice: "Voz", volume: "Volumen", custom: "Personalizado"
+        standard: I18n.tr("Standard"), balanced: I18n.tr("Balanced"), bass: I18n.tr("Bass"), treble: I18n.tr("Treble"),
+        voice: I18n.tr("Voice"), volume: I18n.tr("Volume"), custom: I18n.tr("Custom")
     })
     readonly property var tapActions: ({
-        play_pause: "Reproducir / pausar", next: "Canción siguiente", previous: "Canción anterior",
-        volume_up: "Subir volumen", volume_down: "Bajar volumen", none: "Nada"
+        play_pause: I18n.tr("Play / pause"), next: I18n.tr("Next track"), previous: I18n.tr("Previous track"),
+        volume_up: I18n.tr("Volume up"), volume_down: I18n.tr("Volume down"), none: I18n.tr("None")
     })
-    readonly property var longActions: ({ sound_mode: "Cambiar modo de sonido", assistant: "Asistente de voz", none: "Nada" })
+    readonly property var longActions: ({
+        sound_mode: I18n.tr("Change sound mode"), assistant: I18n.tr("Voice assistant"), none: I18n.tr("None")
+    })
     readonly property var switches: [
-        ["adaptive_anc", "Cancelación adaptativa"], ["adaptive_sound", "Sonido adaptativo"],
-        ["wear_detection", "Detectar si los llevas puestos"], ["dual_connection", "Conexión a dos dispositivos"],
-        ["auto_answer", "Responder llamadas solo"]
+        ["adaptive_anc", I18n.tr("Adaptive noise cancelling")], ["adaptive_sound", I18n.tr("Adaptive sound")],
+        ["wear_detection", I18n.tr("Wear detection")], ["dual_connection", I18n.tr("Connect to two devices")],
+        ["auto_answer", I18n.tr("Answer calls automatically")]
     ]
     readonly property var gestures: [
-        ["double", "Doble toque", tapActions], ["triple", "Triple toque", tapActions], ["long", "Mantener pulsado", longActions]
+        ["double", I18n.tr("Double tap"), tapActions], ["triple", I18n.tr("Triple tap"), tapActions],
+        ["long", I18n.tr("Touch and hold"), longActions]
     ]
 
-    // Un ajuste con varias opciones, visible solo si el modelo lo tiene.
+    // A setting with several options, only visible if the model has it.
     component Setting: Choice {
         property string key
         property bool relevant: true
@@ -59,9 +69,9 @@ PlasmaExtras.Representation {
         width: parent.width - Kirigami.Units.gridUnit * 4
         visible: !panel.controller.linked || (panel.controller.status !== null && !panel.controller.ready)
         iconName: "audio-headphones"
-        text: panel.controller.linked ? "Los auriculares no contestan" : "Auriculares no conectados"
-        explanation: panel.controller.linked ? "Acércalos al ordenador. Se vuelve a intentar solo."
-                                             : "Sácalos de la base o conéctalos desde Bluetooth."
+        text: panel.controller.linked ? I18n.tr("The earbuds are not responding") : I18n.tr("Earbuds not connected")
+        explanation: panel.controller.linked ? I18n.tr("Bring them closer to the computer. It will try again on its own.")
+                                             : I18n.tr("Take them out of the case or connect them from Bluetooth.")
     }
 
     PlasmaComponents.ScrollView {
@@ -83,14 +93,14 @@ PlasmaExtras.Representation {
 
             RowLayout {
                 spacing: Kirigami.Units.gridUnit
-                Battery { label: "Izquierdo"; value: panel.status ? panel.status.battery.left : null }
-                Battery { label: "Derecho"; value: panel.status ? panel.status.battery.right : null }
-                Battery { label: "Base"; value: panel.status ? panel.status.battery["case"] : null }
+                Battery { label: I18n.tr("Left"); value: panel.status ? panel.status.battery.left : null }
+                Battery { label: I18n.tr("Right"); value: panel.status ? panel.status.battery.right : null }
+                Battery { label: I18n.tr("Case"); value: panel.status ? panel.status.battery["case"] : null }
             }
 
             PlasmaComponents.Label {
                 objectName: "onlyBattery"
-                text: "De este modelo solo se puede ver la batería."
+                text: I18n.tr("Only the battery is available for this model.")
                 visible: Object.keys(panel.options).length === 0
                 opacity: 0.75
                 wrapMode: Text.Wrap
@@ -124,20 +134,20 @@ PlasmaExtras.Representation {
 
             Setting {
                 key: "anc_level"
-                label: "Nivel de cancelación"
+                label: I18n.tr("Noise cancelling level")
                 names: panel.ancLevels
                 relevant: panel.status !== null && panel.status.mode === "anc"
                 enabled: panel.status !== null && panel.status.adaptive_anc !== "on"
             }
             Setting {
                 key: "transparency_type"
-                label: "Tipo de transparencia"
+                label: I18n.tr("Transparency type")
                 names: panel.transparencyTypes
                 relevant: panel.status !== null && panel.status.mode === "transparency"
             }
             Setting {
                 key: "eq"
-                label: "Ecualizador"
+                label: I18n.tr("Equalizer")
                 names: panel.equalizers
             }
 
@@ -161,7 +171,7 @@ PlasmaExtras.Representation {
             PlasmaComponents.Button {
                 id: gesturesButton
                 objectName: "gestures"
-                text: "Gestos"
+                text: I18n.tr("Gestures")
                 icon.name: checked ? "arrow-up" : "arrow-down"
                 checkable: true
                 visible: "double_left" in panel.options
@@ -175,8 +185,8 @@ PlasmaExtras.Representation {
                     visible: gesturesButton.checked && gesturesButton.visible
                     Layout.fillWidth: true
                     PlasmaExtras.Heading { level: 5; text: modelData[1] }
-                    Setting { key: modelData[0] + "_left"; label: "Izquierdo"; names: modelData[2] }
-                    Setting { key: modelData[0] + "_right"; label: "Derecho"; names: modelData[2] }
+                    Setting { key: modelData[0] + "_left"; label: I18n.tr("Left"); names: modelData[2] }
+                    Setting { key: modelData[0] + "_right"; label: I18n.tr("Right"); names: modelData[2] }
                 }
             }
         }

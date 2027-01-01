@@ -5,7 +5,7 @@ import org.kde.plasma.components as PlasmaComponents
 RowLayout {
     id: row
     property alias label: title.text
-    property var value // "on" u "off"
+    property var value // "on" or "off"
     signal chosen(string value)
 
     Layout.fillWidth: true

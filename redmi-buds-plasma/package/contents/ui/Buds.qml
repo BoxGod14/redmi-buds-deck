@@ -1,16 +1,17 @@
-// Estado de los auriculares. Lo lee y lo cambia a través de buds.py.
+// State of the earbuds. Reads and changes it through buds.py.
 import QtQuick
 import org.kde.bluezqt as BluezQt
 import org.kde.plasma.plasma5support as P5Support
+import "i18n.js" as I18n
 
 Item {
     id: root
 
-    property bool watching: false // hay un panel a la vista
+    property bool watching: false // a panel is in view
     property var status: null
     property string warning: ""
 
-    // Mismo criterio que buds.py: unos "Buds" con el servicio de control de Xiaomi.
+    // Same criteria as buds.py: some "Buds" with Xiaomi's control service.
     readonly property string address: {
         const devices = BluezQt.Manager.connectedDevices;
         for (let i = 0; i < devices.length; ++i) {
@@ -24,28 +25,29 @@ Item {
     readonly property bool linked: address !== ""
     readonly property bool ready: linked && status !== null && status.connected
     readonly property string model: ready ? status.model : "Redmi Buds"
-    // Lo que admite el modelo. Pasa por texto para que las listas no se rehagan en cada lectura.
+    // What the model supports. Goes through text so the lists are not rebuilt on every read.
     readonly property string optionsText: JSON.stringify(ready ? status.options : {})
     readonly property var options: JSON.parse(optionsText)
     readonly property string summary: {
         if (!linked) {
-            return "No conectados";
+            return I18n.tr("Not connected");
         }
         if (!ready) {
-            return status ? "No contestan" : "Leyendo…";
+            return status ? I18n.tr("Not responding") : I18n.tr("Reading…");
         }
-        const level = side => status.battery[side] ? status.battery[side].level + "%" : "—";
-        return `Izquierdo ${level("left")} · Derecho ${level("right")} · Base ${level("case")}`;
+        const level = (name, value) => I18n.tr(name) + " " + (value ? value.level + "%" : "—");
+        const battery = status.battery;
+        return [level("Left", battery.left), level("Right", battery.right), level("Case", battery["case"])].join(" · ");
     }
 
-    property int changes: 0 // una lectura que empezó antes de un cambio ya no vale
+    property int changes: 0 // a read started before a change is out of date
     property int calls: 0
     property var pending: ({})
     readonly property string script: decodeURIComponent(Qt.resolvedUrl("../code/buds.py").toString().replace(/^file:\/\//, ""))
 
     function run(args, previous) {
         const quoted = [script, ...args].map(a => "'" + a.replace(/'/g, "'\\''") + "'").join(" ");
-        // El comentario final hace única cada orden: Plasma ignora las repetidas.
+        // The trailing comment makes each command unique: Plasma ignores repeated ones.
         const command = `timeout 30 /usr/bin/python3 -I ${quoted} # ${++calls}`;
         pending[command] = { changes, previous };
         shell.connectSource(command);
@@ -78,7 +80,7 @@ Item {
             result = { connected: false, reason: "internal" };
         }
         if (call.previous && (!result.connected || result.error)) {
-            warning = "Los auriculares no han aplicado el cambio.";
+            warning = I18n.tr("The earbuds did not apply the change.");
             if (result.reason === "rejected" || result.reason === "bad_request") {
                 result = call.previous;
             }
@@ -97,8 +99,8 @@ Item {
     onAddressChanged: {
         status = null;
         changes += 1;
-        if (address !== "") { // "linked" puede no haberse actualizado todavía
-            poll.interval = 1500; // recién conectados tardan un poco en contestar
+        if (address !== "") { // "linked" may not be updated yet
+            poll.interval = 1500; // they take a moment to answer after connecting
             poll.restart();
         } else {
             poll.stop();

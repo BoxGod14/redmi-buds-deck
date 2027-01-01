@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Habla con unos Redmi Buds por RFCOMM y devuelve JSON.
+"""Talks to Redmi Buds over RFCOMM and prints JSON.
 
-Uso:  buds.py status
-      buds.py set <ajuste> <valor>
+Usage:  buds.py status
+        buds.py set <setting> <value>
 
-Protocolo y autenticacion portados de Gadgetbridge (AGPL-3.0),
+Protocol and authentication ported from Gadgetbridge (AGPL-3.0),
 Copyright (C) 2024 Jonathan Gobbo.
 """
 import errno
@@ -16,15 +16,15 @@ import subprocess
 import sys
 import time
 
-CONTROL_UUID = "0000fd2d-"  # servicio de control de Xiaomi
+CONTROL_UUID = "0000fd2d-"  # Xiaomi's control service
 HEADER = b"\xfe\xdc\xba"
-REQUEST = 0x40  # bit que distingue peticiones de respuestas
+REQUEST = 0x40  # bit that tells requests from responses
 
 OP_INFO, OP_ANC, OP_RUN_INFO, OP_REPORT = 0x02, 0x08, 0x09, 0x0E
 OP_CHALLENGE, OP_CONFIRM = 0x50, 0x51
 OP_SET, OP_GET, OP_NOTIFY = 0xF2, 0xF3, 0xF4
 
-# Codigo de cada valor en el protocolo.
+# Code of each value in the protocol.
 MODES = {"off": 0, "anc": 1, "transparency": 2}
 ANC_LEVELS = {"balanced": 0, "light": 1, "deep": 2, "adaptive": 3}
 TRANSPARENCY = {"regular": 0, "voice": 1, "ambient": 2}
@@ -36,7 +36,7 @@ GESTURES = {"double": (1, TAP), "triple": (2, TAP), "long": (3, LONG)}
 SWITCHES = {"auto_answer": 0x03, "dual_connection": 0x04, "adaptive_anc": 0x25, "adaptive_sound": 0x29}
 
 
-# --- modelos ----------------------------------------------------------------
+# --- models -----------------------------------------------------------------
 
 def _gestures(tap, long):
     actions = {"double": tap, "triple": tap, "long": long}
@@ -58,13 +58,12 @@ _BUDS_5_PRO = {
     **_switches("adaptive_anc", "adaptive_sound", "wear_detection", "dual_connection", "auto_answer"),
 }
 
-# Lo que admite cada modelo. Solo los 3 Pro estan comprobados con unos auriculares de
-# verdad. No dispongo de los demas: sus datos salen del codigo de Gadgetbridge, del que
-# me fio. Si algo no cuadra con los tuyos, abre una incidencia en GitHub.
+# What each model supports. Only the 3 Pro have been checked with real earbuds. I don't
+# own the others: their data comes from the Gadgetbridge source code, which I trust. If
+# something doesn't match yours, please open an issue on GitHub.
 #
-# Los auriculares no contestan si se les pregunta por un ajuste que no tienen, asi que
-# solo se pide lo que hay aqui.
-# De los modelos que no estan en la lista solo se lee la bateria.
+# The earbuds don't answer when asked about a setting they don't have, so only what is
+# listed here is requested. For models that are not listed, only the battery is read.
 MODELS = {
     "Redmi Buds 3 Pro": {
         "mode": _ALL_MODES,
@@ -100,12 +99,12 @@ MODELS = {
 
 
 def features_of(name):
-    """Ajustes de un modelo. El nombre debe coincidir entero: un "6 Play" no es un "6"."""
+    """Settings of a model. The whole name must match: a "6 Play" is not a "6"."""
     wanted = name.strip().casefold()
     for model, features in MODELS.items():
         if model.casefold() == wanted:
             return features
-    # Los 6 Lite se anuncian a veces con algo delante o detras del nombre.
+    # The 6 Lite sometimes have something before or after their name.
     return MODELS["Redmi Buds 6 Lite"] if "redmi buds 6 lite" in wanted else {}
 
 
@@ -116,13 +115,13 @@ class BudsError(Exception):
 
 
 class NoAnswer(BudsError):
-    """Siguen conectados, pero no han contestado a una pregunta."""
+    """Still connected, but they did not answer a question."""
 
     def __init__(self):
         super().__init__("no_response")
 
 
-# --- autenticacion (variante Bluetooth de SAFER+, 8 rondas) -----------------
+# --- authentication (Bluetooth variant of SAFER+, 8 rounds) -----------------
 
 SEQ = bytes.fromhex("11223333221111223333221111223333")
 COEF = [[int(n) for n in row.split(",")] for row in """
@@ -180,7 +179,7 @@ def challenge_response(challenge):
     return bytes(mix(c, keys[16]))
 
 
-# --- protocolo --------------------------------------------------------------
+# --- protocol ---------------------------------------------------------------
 
 def encode(kind, op, seq, payload):
     body = (b"" if kind & REQUEST else b"\x00") + bytes([seq]) + payload
@@ -188,7 +187,7 @@ def encode(kind, op, seq, payload):
 
 
 def fields(payload):
-    """Separa una lista longitud-indice-valor en {indice: valor}."""
+    """Splits a length-index-value list into {index: value}."""
     out, i = {}, 0
     while i + 1 < len(payload) and payload[i]:
         out[payload[i + 1]] = payload[i + 2:i + 1 + payload[i]]
@@ -200,7 +199,7 @@ class Buds:
     def __init__(self, mac, model=""):
         self.seq, self.buf = 0, b""
         self.model, self.features = model, features_of(model)
-        self.silent = set()  # preguntas sin respuesta: no se repiten
+        self.silent = set()  # unanswered questions are not repeated
         self.sock = self._connect(mac)
         try:
             self._request(OP_CHALLENGE, b"\x01" + os.urandom(16))
@@ -220,7 +219,7 @@ class Buds:
                 return sock
             except OSError as e:
                 sock.close()
-                # Solo admiten una conexion de control: se espera a que acabe la otra.
+                # They only accept one control connection: wait for the other to finish.
                 if e.errno != errno.EBUSY or time.monotonic() > deadline:
                     raise
                 time.sleep(0.25)
@@ -251,7 +250,7 @@ class Buds:
             except socket.timeout:
                 raise NoAnswer() from None
             if not data:
-                raise BudsError("no_response", "conexion cerrada")
+                raise BudsError("no_response", "connection closed")
             self.buf += data
 
     def _wait(self, wanted, seconds=4):
@@ -272,7 +271,7 @@ class Buds:
                     self._request(OP_CONFIRM, b"\x01\x00")
             if wanted(kind, op, payload):
                 if not kind & REQUEST and body[0]:
-                    raise BudsError("rejected", "codigo %d" % body[0])
+                    raise BudsError("rejected", "code %d" % body[0])
                 return payload
 
     def ask(self, op, payload, check=lambda p: True, seconds=4):
@@ -280,7 +279,7 @@ class Buds:
         return self._wait(lambda kind, got, p: got == op and not kind & REQUEST and check(p), seconds)
 
     def config(self, code):
-        """Valor de un ajuste, o None si los auriculares no lo tienen."""
+        """Value of a setting, or None if the earbuds don't have it."""
         if code in self.silent:
             return None
         try:
@@ -304,7 +303,7 @@ class Buds:
         }
 
     def _settings(self):
-        """Ajustes del modelo que los auriculares han sabido contestar."""
+        """Settings of the model that the earbuds were able to report."""
         has, out = self.features, {}
         if "mode" in has or "wear_detection" in has:
             run = fields(self.ask(OP_RUN_INFO, b"\xff" * 4))
@@ -315,7 +314,7 @@ class Buds:
         if "anc_level" in has:
             effect = self.config(0x0B)
             if effect and len(effect) > 1:
-                # Solo informan del nivel del modo que esta activo.
+                # They only report the level of the active mode.
                 out["anc_level"] = name_of(ANC_LEVELS, effect[1]) if effect[0] == 1 else None
                 out["transparency_type"] = name_of(TRANSPARENCY, effect[1]) if effect[0] == 2 else None
         if "eq" in has:
@@ -337,10 +336,10 @@ class Buds:
 
     def set(self, key, value):
         if value not in self.features.get(key, ()):
-            raise BudsError("bad_request", "%s no admite %s=%s" % (self.model, key, value))
+            raise BudsError("bad_request", "%s does not support %s=%s" % (self.model, key, value))
         op, payload = command(key, value)
         self.ask(op, payload)
-        # El cambio tarda un instante en reflejarse: se relee hasta verlo.
+        # The change takes a moment to show up: read again until it does.
         for _ in range(6):
             time.sleep(0.2)
             status = self.status()
@@ -355,7 +354,7 @@ def name_of(table, code):
 
 
 def command(key, value):
-    """Traduce un ajuste a su orden. Rechaza todo lo que no este en las tablas."""
+    """Translates a setting into its command. Rejects anything not in the tables."""
     try:
         if key == "mode":
             return OP_ANC, bytes([2, 4, MODES[value]])
@@ -379,14 +378,14 @@ def command(key, value):
     raise BudsError("bad_request", "%s=%s" % (key, value))
 
 
-# --- sistema ----------------------------------------------------------------
+# --- system -----------------------------------------------------------------
 
 def run(*args, timeout=8):
     return subprocess.run(args, capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL).stdout
 
 
 def find_device():
-    """Direccion y nombre de los primeros auriculares conectados que tengan el servicio de control."""
+    """Address and name of the first connected earbuds that have the control service."""
     paired = False
     for mac in re.findall(r"^Device ([0-9A-F:]{17}) ", run("bluetoothctl", "devices"), re.M):
         info = run("bluetoothctl", "info", mac)
@@ -399,27 +398,27 @@ def find_device():
 
 
 def find_channel(mac):
-    """Pregunta a los auriculares (SDP) en que canal RFCOMM esta el servicio de control."""
-    wanted = bytes.fromhex("3503 19fd2d")     # servicio 0xfd2d
-    attribute = bytes.fromhex("3503 090004")  # lista de protocolos
+    """Asks the earbuds (SDP) which RFCOMM channel the control service is on."""
+    wanted = bytes.fromhex("3503 19fd2d")     # service 0xfd2d
+    attribute = bytes.fromhex("3503 090004")  # protocol list
     query = wanted + b"\xff\xff" + attribute + b"\x00"
     with socket.socket(socket.AF_BLUETOOTH, socket.SOCK_SEQPACKET, socket.BTPROTO_L2CAP) as sock:
         sock.settimeout(5)
         sock.connect((mac, 1))
         sock.send(b"\x06\x00\x01" + len(query).to_bytes(2, "big") + query)
         answer = sock.recv(4096)
-    found = re.search(rb"\x19\x00\x03\x08(.)", answer, re.S)  # RFCOMM y su canal
+    found = re.search(rb"\x19\x00\x03\x08(.)", answer, re.S)  # RFCOMM and its channel
     if not found:
-        raise BudsError("no_response", "servicio de control no encontrado")
+        raise BudsError("no_response", "control service not found")
     return found.group(1)[0]
 
 
 def main(args):
     try:
         if args[:1] == ["set"] and len(args) == 3:
-            command(args[1], args[2])  # valida antes de conectar
+            command(args[1], args[2])  # validate before connecting
         elif args != ["status"]:
-            raise BudsError("bad_request", "uso: status | set <ajuste> <valor>")
+            raise BudsError("bad_request", "usage: status | set <setting> <value>")
         buds = Buds(*find_device())
         try:
             return buds.status() if args[0] == "status" else buds.set(args[1], args[2])

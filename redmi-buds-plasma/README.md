@@ -4,7 +4,7 @@ Widget to control Redmi Buds on any Linux with Plasma 6. You don't need a Steam 
 has only been tested on SteamOS** so far. See the [main README](../README.md) for the supported
 models, which ones have actually been tested and what to do if something fails.
 
-![Plasma widget](../capturas/plasma.png)
+![Plasma widget](../screenshots/plasma.png)
 
 ## Install or update
 
@@ -17,7 +17,7 @@ kpackagetool6 -t Plasma/Applet -i redmi-buds-plasma-*.plasmoid
 ```
 
 Use `-u` instead of `-i` if you already have it installed. To install or update from source instead,
-run `bash instalar.sh` from this folder.
+run `bash install.sh` from this folder.
 
 If you still see the old version after updating, log out and back in.
 
@@ -43,4 +43,5 @@ kpackagetool6 -t Plasma/Applet -r local.redmibuds
 
 - `package/contents/ui/Buds.qml`: state of the earbuds.
 - `package/contents/ui/Panel.qml`: the interface.
-- `../comun/buds.py`: talks to the earbuds. It's copied into the widget when installing.
+- `package/contents/ui/i18n.js`: translations.
+- `../common/buds.py`: talks to the earbuds. It's copied into the widget when installing.
